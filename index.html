@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoundStack | Custom Music Tier List & Audio Hub</title>
+    <!-- Tailwind CSS CDN for fast, modern responsive design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-emerald-500 selection:text-slate-950">
+
+    <!-- Header / Navigation -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl font-black tracking-wider text-emerald-400">SOUND<span class="text-white">STACK</span></span>
+                <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-medium">v1.0</span>
+            </div>
+            <nav class="flex gap-6 text-sm font-medium text-slate-300">
+                <a href="#builder" class="hover:text-emerald-400 transition">List Builder</a>
+                <a href="#explore" class="hover:text-emerald-400 transition">Saved Lists</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left Column: List Builder & Search (1 col on large) -->
+        <section id="builder" class="lg:col-span-1 bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl flex flex-col gap-6 h-fit sticky top-24">
+            <div>
+                <h2 class="text-xl font-bold tracking-tight text-white mb-1">Create New List</h2>
+                <p class="text-xs text-slate-400">Build custom music rankings and query live catalog data.</p>
+            </div>
+
+            <!-- List Metadata Form -->
+            <div class="flex flex-col gap-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">List Title</label>
+                    <input type="text" id="listTitleInput" placeholder="e.g., Top 10 Rap Albums of the 2010s" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500 text-white placeholder-slate-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Category</label>
+                    <select id="listCategory" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500 text-white">
+                        <option value="Albums">Albums</option>
+                        <option value="Artists">Artists</option>
+                        <option value="Songs">Songs (Turntable Enabled)</option>
+                    </select>
+                </div>
+            </div>
+
+            <hr class="border-slate-800">
+
+            <!-- Live API Search Item Finder -->
+            <div class="flex flex-col gap-3">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Search Music Catalog (API)</label>
+                <div class="flex gap-2">
+                    <input type="text" id="searchInput" placeholder="Search catalog..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500 text-white placeholder-slate-600">
+                    <button id="searchBtn" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-2.5 rounded-xl text-sm transition shadow-lg shadow-emerald-500/10">Search</button>
+                </div>
+                <!-- Search Results Dropdown/Box -->
+                <div id="searchResults" class="flex flex-col gap-2 max-h-60 overflow-y-auto pr-1">
+                    <p class="text-xs text-slate-500 text-center py-4">Search results will appear here...</p>
+                </div>
+            </div>
+
+            <button id="saveListBtn" class="w-full bg-white hover:bg-slate-200 text-slate-950 font-bold py-3 rounded-xl transition shadow-md mt-2">Save List to Storage</button>
+        </section>
+
+        <!-- Right Column: Active List View & Turntable Widget (2 cols on large) -->
+        <section id="explore" class="lg:col-span-2 flex flex-col gap-8">
+            
+            <!-- Active List Showcase -->
+            <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl flex flex-col gap-6 min-h-[350px]">
+                <div class="flex justify-between items-start border-b border-slate-800 pb-4">
+                    <div>
+                        <span id="displayCategory" class="text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-md">Albums</span>
+                        <h1 id="displayTitle" class="text-2xl font-extrabold text-white mt-2">Your New List</h1>
+                    </div>
+                    <span id="itemCount" class="text-xs font-medium text-slate-400 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">0 items</span>
+                </div>
+
+                <!-- Active Items Stack Container -->
+                <div id="activeItemsList" class="flex flex-col gap-3 flex-grow">
+                    <div class="border border-dashed border-slate-800 rounded-xl p-8 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
+                        <svg class="w-8 h-8 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        <p class="text-sm">Your list is empty. Search and add items from the left panel!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Turntable Preview Widget (Innovation Feature) -->
+            <div class="bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 p-6 rounded-2xl shadow-xl flex flex-col sm:flex-row items-center gap-6 justify-between">
+                <div class="flex items-center gap-4 text-center sm:text-left">
+                    <!-- Vinyl Record Graphic -->
+                    <div id="turntableVinyl" class="relative w-24 h-24 rounded-full bg-slate-950 border-4 border-slate-800 flex items-center justify-center shadow-inner overflow-hidden transition-transform duration-700">
+                        <div class="absolute w-20 h-20 rounded-full border border-slate-800/60"></div>
+                        <div class="absolute w-16 h-16 rounded-full border border-slate-800/40"></div>
+                        <!-- Center Label Art -->
+                        <div id="vinylLabel" class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-[8px] font-bold text-slate-950 z-10 shadow">VIBE</div>
+                        <!-- Spindle hole -->
+                        <div class="absolute w-2 h-2 rounded-full bg-slate-950 z-20"></div>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold tracking-wider text-emerald-400 uppercase">Interactive Turntable Preview</span>
+                        <h3 id="nowPlayingTitle" class="text-lg font-bold text-white mt-0.5">No Track Loaded</h3>
+                        <p id="nowPlayingArtist" class="text-xs text-slate-400">Click "Spin Preview" on any song item.</p>
+                    </div>
+                </div>
+
+                <!-- Player Controls -->
+                <div class="flex items-center gap-3">
+                    <button id="playPauseBtn" disabled class="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-white p-3.5 rounded-xl transition shadow">
+                        <svg id="playIcon" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Saved Lists History Section -->
+            <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl">
+                <h3 class="text-lg font-bold text-white mb-4">Saved Community Lists (Local Storage)</h3>
+                <div id="savedListsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <p class="text-xs text-slate-500">No saved lists found in browser storage yet.</p>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-900/50 py-6 text-center text-xs text-slate-500 mt-auto">
+        <p>SoundStack &bull; Final Web Project Assignment 7B</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
